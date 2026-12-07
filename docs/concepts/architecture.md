@@ -86,15 +86,16 @@ Notable details:
 | `/generic` | `MapGenericDataApi` | `generic` | `genericApi` | 13 | `src/Ballware.Generic.Api/Endpoints/GenericDataEndpoint.cs:30-173` |
 | `/tenant/lookup` | `MapLookupUserDataApi` | `meta` | `metaApi` | 8 | `src/Ballware.Generic.Api/Endpoints/LookupDataEndpoint.cs:17-97` |
 | `/tenant/lookup` | `MapLookupServiceDataApi` | `service` | `serviceApi` | 1 | `src/Ballware.Generic.Api/Endpoints/LookupDataEndpoint.cs:99-116` |
-| `/tenent/mlmodel` | `MapMlModelDataApi` | `service` | `serviceApi` | 1 | `src/Ballware.Generic.Api/Endpoints/MlModelDataEndpoint.cs:12-30` |
+| `/tenant/mlmodel` | `MapMlModelDataApi` | `service` | `serviceApi` | 1 | `src/Ballware.Generic.Api/Endpoints/MlModelDataEndpoint.cs:12-30` |
 | `/tenant/processingstate` | `MapProcessingStateDataApi` | `meta` | `metaApi` | 3 | `src/Ballware.Generic.Api/Endpoints/ProcessingStateDataEndpoint.cs:19-55` |
 | `/tenant/statistic` | `MapStatisticDataApi` | `meta` | `metaApi` | 1 | `src/Ballware.Generic.Api/Endpoints/StatisticDataEndpoint.cs:12-30` |
 | `/tenant/tenant` | `MapTenantServiceDataApi` | `service` | `serviceApi` | 1 | `src/Ballware.Generic.Api/Endpoints/TenantDataEndpoint.cs:10-31` |
-| `/api/tenant` | `MapTenantServiceSchemaApi` | `schema` | `schemaApi` | 4 | `src/Ballware.Generic.Api/Endpoints/TenantSchemaEndpoint.cs:10-57` |
+| `/tenant/tenant` | `MapTenantServiceSchemaApi` | `schema` | `schemaApi` | 4 | `src/Ballware.Generic.Api/Endpoints/TenantSchemaEndpoint.cs:10-57` |
 | `/generic/mcp` | `MapBallwareUserMcpEndpoint` (only when `Mcp.Enabled`) | — not in any document | `Mcp.RequiredMcpScope` | MCP endpoint | `Startup.cs:505-511` |
 
-The base path `/tenent/mlmodel` contains a typo that is **live in the API surface** — it is part of
-the `service` document and of the generated clients, and is not corrected here.
+The base path `/tenant/tenant` carries both the tenant **data** API (`MapTenantServiceDataApi`) and the
+tenant **schema** API (`MapTenantServiceSchemaApi`); their route templates do not overlap. The ML model
+route was previously mounted at `/tenent/mlmodel` (a typo); it is now `/tenant/mlmodel`.
 
 ## Configuration validation
 

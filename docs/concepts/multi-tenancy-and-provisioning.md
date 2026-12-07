@@ -79,7 +79,7 @@ way — see [../api/schema-api.md](../api/schema-api.md).
 
 ## Provisioning: diff-based alignment
 
-Provisioning is driven by the `schema` document (`/api/tenant/...`), whose payload semantics are documented in
+Provisioning is driven by the `schema` document (`/tenant/tenant/...`), whose payload semantics are documented in
 [../api/schema-api.md](../api/schema-api.md). What happens in the tenant database:
 
 1. **Tenant creation** (when no `TenantConnection` exists): create the schema and its database user through

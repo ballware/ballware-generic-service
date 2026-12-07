@@ -11,10 +11,10 @@ same running configuration the service uses and committed in [../openapi/](../op
 | `schema` | ballware Schema API | 4 | 2 | `schemaApi` | [schema-api.md](schema-api.md) |
 
 Document registration: `src/Ballware.Generic.Service/Startup.cs:413-435`; SwaggerUI endpoints
-`src/Ballware.Generic.Service/Startup.cs:523-526`; per-operation security requirements
+`src/Ballware.Generic.Service/Startup.cs:527-530`; per-operation security requirements
 `src/Ballware.Generic.Service/Startup.cs:445` (`GroupScopeSecurityFilter`,
-`src/Ballware.Generic.Service/Startup.cs:571-593`). Raw JSON while the service runs:
-`http://localhost:5002/swagger/<document>/swagger.json`.
+`src/Ballware.Generic.Service/Startup.cs:575-597`). Raw JSON while the service runs:
+`http://localhost:5002/generic/swagger/<document>/swagger.json`.
 
 The scope values are the defaults of `AuthorizationOptions`
 (`src/Ballware.Generic.Service/Configuration/AuthorizationOptions.cs:24-26`) and are configurable.
@@ -33,11 +33,11 @@ Each endpoint declares an API explorer group (`WithGroupName`) that selects the 
 | `MapGenericDataApi` | `/generic` | `generic` | `Generic` | `Generic` | `src/Ballware.Generic.Api/Endpoints/GenericDataEndpoint.cs:30-35`, mounted `Startup.cs:496` |
 | `MapLookupUserDataApi` | `/tenant/lookup` | `meta` | `Lookup` | `Lookup` | `src/Ballware.Generic.Api/Endpoints/LookupDataEndpoint.cs:17-22`, mounted `Startup.cs:490` |
 | `MapLookupServiceDataApi` | `/tenant/lookup` | `service` | `Lookup` | `Lookup` | `src/Ballware.Generic.Api/Endpoints/LookupDataEndpoint.cs:99-104`, mounted `Startup.cs:491` |
-| `MapMlModelDataApi` | `/tenent/mlmodel` | `service` | `MlModel` | `MlModel` | `src/Ballware.Generic.Api/Endpoints/MlModelDataEndpoint.cs:12-18`, mounted `Startup.cs:492` |
+| `MapMlModelDataApi` | `/tenant/mlmodel` | `service` | `MlModel` | `MlModel` | `src/Ballware.Generic.Api/Endpoints/MlModelDataEndpoint.cs:12-18`, mounted `Startup.cs:492` |
 | `MapProcessingStateDataApi` | `/tenant/processingstate` | `meta` | `ProcessingState` | `ProcessingState` | `src/Ballware.Generic.Api/Endpoints/ProcessingStateDataEndpoint.cs:19-24`, mounted `Startup.cs:493` |
 | `MapStatisticDataApi` | `/tenant/statistic` | `meta` | `Statistic` | `Statistic` | `src/Ballware.Generic.Api/Endpoints/StatisticDataEndpoint.cs:12-18`, mounted `Startup.cs:494` |
 | `MapTenantServiceDataApi` | `/tenant/tenant` | `service` | `Tenant` | `Tenant` | `src/Ballware.Generic.Api/Endpoints/TenantDataEndpoint.cs:10-19`, mounted `Startup.cs:495` |
-| `MapTenantServiceSchemaApi` | `/api/tenant` | `schema` | `Tenant` | `Tenant` | `src/Ballware.Generic.Api/Endpoints/TenantSchemaEndpoint.cs:10-17`, mounted `Startup.cs:498` |
+| `MapTenantServiceSchemaApi` | `/tenant/tenant` | `schema` | `Tenant` | `Tenant` | `src/Ballware.Generic.Api/Endpoints/TenantSchemaEndpoint.cs:10-17`, mounted `Startup.cs:498` |
 
 `operationId`s are therefore `<prefix><Name>` compounds, e.g. `GenericAll`,
 `GenericSaveBatch`, `LookupSelectListForLookupId`, `LookupSelectColumnValueByIdForTenantAndLookupId`,
@@ -82,7 +82,7 @@ matter for callers:
 The `meta`, `service` and `schema` documents do **not** use the entity query `identifier`
 convention. Their path parameters (`{identifier}` in `/tenant/lookup/selectlistforlookupidentifier/{identifier}`
 and `/tenant/statistic/dataforidentifier/{identifier}`) are the identifier of a *lookup* or
-*statistic*, not of an entity query, and the `/api/tenant/dropentityschemafortenant/{tenantId}/{identifier}`
+*statistic*, not of an entity query, and the `/tenant/tenant/dropentityschemafortenant/{tenantId}/{identifier}`
 identifier is the entity table name.
 
 ## Payload conventions
@@ -128,14 +128,14 @@ query parameters that are passed to the metadata statement as `@param` bindings
 
 | Caller | Flow | Scope to request |
 | --- | --- | --- |
-| Browser app / Swagger UI | authorization code + PKCE (`c.OAuthUsePkce()`, `Startup.cs:531`) against `Authorization.Authority` | `openid` plus `metaApi` for the `generic`/`meta` documents |
+| Browser app / Swagger UI | authorization code + PKCE (`c.OAuthUsePkce()`, `Startup.cs:535`) against `Authorization.Authority` | `openid` plus `metaApi` for the `generic`/`meta` documents |
 | Reporting / ML / other platform service | client credentials against its own token endpoint | `serviceApi` for the `service` document |
 | Schema provisioning tooling | client credentials | `schemaApi` for the `schema` document |
 | AI agent (MCP) | user JWT | the scope in `Mcp.RequiredMcpScope` (defaults to `metaApi`), see [../concepts/mcp-endpoint.md](../concepts/mcp-endpoint.md) |
 
 The Swagger UI's OAuth button requests the union of `Swagger.RequiredScopes` and the three
 configured policy scopes so that all four documents can be exercised from one token
-(`Startup.cs:530`, `RequiredUiScopes` at `Startup.cs:537-565`).
+(`Startup.cs:534`, `RequiredUiScopes` at `Startup.cs:541-569`).
 
 ## Error contract (all four documents)
 

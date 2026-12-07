@@ -7,14 +7,14 @@ schemas: `ReportDatasourceDefinition`, `ReportDatasourceTable`, `ReportDatasourc
 Sources: `src/Ballware.Generic.Api/Endpoints/LookupDataEndpoint.cs:99-116`,
 `src/Ballware.Generic.Api/Endpoints/MlModelDataEndpoint.cs:20-30`,
 `src/Ballware.Generic.Api/Endpoints/TenantDataEndpoint.cs:21-31`, mounted at `/tenant/lookup`,
-`/tenent/mlmodel`, `/tenant/tenant` (`src/Ballware.Generic.Service/Startup.cs:491-492,495`).
+`/tenant/mlmodel`, `/tenant/tenant` (`src/Ballware.Generic.Service/Startup.cs:491-492,495`).
 
 The tenant is taken from the **`{tenantId}` path segment**, not from a claim — that is what makes these
 routes callable by a service account. All three require the `serviceApi` scope; none of them performs a
 tenant membership or entity right check.
 
-> The route `/tenent/mlmodel` contains a typo that is part of the live API surface and of the generated
-> clients. It is not corrected here.
+> The ML model route was previously mounted at `/tenent/mlmodel` (a typo in the live surface and in the
+> generated clients); it is now `/tenant/mlmodel`. Callers of the old path must migrate.
 
 ## `GET /tenant/lookup/columnvaluebytenantandidforlookup/{tenantId}/{lookupId}/{id}/{column}`
 
@@ -36,7 +36,7 @@ row.
 "sample value"
 ```
 
-## `POST /tenent/mlmodel/trainingdatabytenantandplainquery/{tenantId}`
+## `POST /tenant/mlmodel/trainingdatabytenantandplainquery/{tenantId}`
 
 Handler `MlModelDataEndpoint.cs:32-47`. The request body is a **raw JSON string containing SQL** —
 `[FromBody] string query` (`:32`), declared as `{"content":{"application/json":{"schema":{"type":"string"}}}}`:

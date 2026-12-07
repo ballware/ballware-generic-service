@@ -7,21 +7,24 @@ Snapshot: [../openapi/schema.json](../openapi/schema.json) (OpenAPI `3.0.4`, 4 p
 `EntitySchema`, `TenantSchema`).
 
 Source: `src/Ballware.Generic.Api/Endpoints/TenantSchemaEndpoint.cs` (routes `:18-57`, handlers `:59-85`),
-mounted at `/api/tenant` (`src/Ballware.Generic.Service/Startup.cs:498`). All four require the `schemaApi`
+mounted at `/tenant/tenant` alongside the tenant data API (`src/Ballware.Generic.Service/Startup.cs:495,498`). All four require the `schemaApi`
 scope.
 
 **No metadata lookup and no rights check happen here.** All four handlers delegate straight to
 `ITenantSchemaProvider` and return `200` with an **empty body**. A failed DDL statement surfaces as
 `500 application/problem+json` (`src/Ballware.Generic.Service/Startup.cs:458-483`) — not as `4xx`.
 
+> The base path was previously `/api/tenant`; it is now `/tenant/tenant`, shared with the tenant data
+> API. Callers of the old path must migrate.
+
 | Verb + path | Body | Extra parameter |
 | --- | --- | --- |
-| `POST /api/tenant/createorupdateentityschemafortenant/{tenantId}` | `EntitySchema` | — |
-| `DELETE /api/tenant/dropentityschemafortenant/{tenantId}/{identifier}` | — | optional `userId` **query** parameter |
-| `POST /api/tenant/createorupdateschemafortenant/{tenantId}` | `TenantSchema` | — |
-| `DELETE /api/tenant/dropschemafortenant/{tenantId}` | — | optional `userId` **query** parameter |
+| `POST /tenant/tenant/createorupdateentityschemafortenant/{tenantId}` | `EntitySchema` | — |
+| `DELETE /tenant/tenant/dropentityschemafortenant/{tenantId}/{identifier}` | — | optional `userId` **query** parameter |
+| `POST /tenant/tenant/createorupdateschemafortenant/{tenantId}` | `TenantSchema` | — |
+| `DELETE /tenant/tenant/dropschemafortenant/{tenantId}` | — | optional `userId` **query** parameter |
 
-## `POST /api/tenant/createorupdateentityschemafortenant/{tenantId}`
+## `POST /tenant/tenant/createorupdateentityschemafortenant/{tenantId}`
 
 `TenantSchemaEndpoint.cs:59-64`. Creates or updates the **table of one entity** in the tenant database and
 records the model in the master store.
@@ -66,7 +69,7 @@ Effect (`SqlServerSchemaProvider.cs:28-55`):
 3. Apply the table DDL in the tenant schema (`:49`).
 4. Store the serialized model on the `TenantEntity` record (`:51-53`).
 
-## `DELETE /api/tenant/dropentityschemafortenant/{tenantId}/{identifier}`
+## `DELETE /tenant/tenant/dropentityschemafortenant/{tenantId}/{identifier}`
 
 `TenantSchemaEndpoint.cs:66-71`. `{identifier}` here is the **table/entity name**, not a query identifier
 (`SqlServerSchemaProvider.cs:57-77`).
@@ -77,7 +80,7 @@ Effect (`SqlServerSchemaProvider.cs:28-55`):
   the master-store write.
 - If the tenant has no stored connection, the route still returns `200` (`:31-32` gating).
 
-## `POST /api/tenant/createorupdateschemafortenant/{tenantId}`
+## `POST /tenant/tenant/createorupdateschemafortenant/{tenantId}`
 
 `TenantSchemaEndpoint.cs:73-78`. Creates the tenant (schema + database user) if it does not exist, then
 **aligns the tenant database by diffing** the serialized tenant model against the model stored in
@@ -136,7 +139,7 @@ Tenant creation (`SqlServerSchemaProvider.cs:239-285`), when no connection recor
 
 See [../concepts/multi-tenancy-and-provisioning.md](../concepts/multi-tenancy-and-provisioning.md).
 
-## `DELETE /api/tenant/dropschemafortenant/{tenantId}`
+## `DELETE /tenant/tenant/dropschemafortenant/{tenantId}`
 
 `TenantSchemaEndpoint.cs:80-85`. Drops the tenant's schema and database user and removes the
 `TenantConnection` record (`SqlServerSchemaProvider.cs:211-237`, `PostgresSchemaProvider.cs:212-237`).

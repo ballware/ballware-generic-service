@@ -124,14 +124,14 @@ Mounted at `/generic` (authorization policy `genericApi`). Operates on metadata-
 
 ### Service & Schema APIs
 
-Mounted in Startup: `/tenant/lookup` (lookup user + service), `/tenent/mlmodel` (service), `/tenant/processingstate` (meta), `/tenant/statistic` (meta), `/tenant/tenant` (service), `/api/tenant` (schema), `/generic/mcp` (MCP).
+Mounted in Startup: `/tenant/lookup` (lookup user + service), `/tenant/mlmodel` (service), `/tenant/processingstate` (meta), `/tenant/statistic` (meta), `/tenant/tenant` (service + schema), `/generic/mcp` (MCP).
 
 - **Lookup API** — select lists, single entries (by id or identifier, with/without lookup parameter), and autocomplete strings for tenant lookups (`metaApi`); plus a service endpoint returning a single column value for an explicit tenant (`serviceApi`).
 - **Processing-state API** — state-machine support for entities with a state column: allowed successor states for one or many instances, and `isstateallowed` checks (`metaApi`).
 - **Statistic API** — executes metadata-defined statistics (`FetchSql` plus optional `FetchScript`) and returns data rows (`metaApi`).
-- **ML model API** — `POST /tenent/mlmodel/trainingdatabytenantandplainquery/{tenantId}` executes a plain SQL query and returns rows as training data for the ML service (`serviceApi`).
+- **ML model API** — `POST /tenant/mlmodel/trainingdatabytenantandplainquery/{tenantId}` executes a plain SQL query and returns rows as training data for the ML service (`serviceApi`).
 - **Tenant data API** — `GET /tenant/tenant/reportdatasourcesfortenant/{tenantId}` resolves report datasource definitions (provider, connection string, tables, relations) for a reporting service (`serviceApi`).
-- **Tenant schema API** (`schemaApi`, `/api/tenant`):
+- **Tenant schema API** (`schemaApi`, `/tenant/tenant`):
   - `POST /createorupdateentityschemafortenant/{tenantId}` — create/update one entity table from a serialized entity model
   - `DELETE /dropentityschemafortenant/{tenantId}/{identifier}` — drop one entity table
   - `POST /createorupdateschemafortenant/{tenantId}` — create/align the complete tenant schema (diff-based: types, functions, tables, views, ad-hoc statements)
@@ -141,7 +141,7 @@ Four Swagger documents are published — **ballware Generic API** (`generic`), *
 (`service`), **ballware Schema API** (`schema`) and **ballware Generic Meta API** (`meta`) — each with
 an OIDC security scheme (`.well-known/openid-configuration`), a per-operation scope requirement, and
 an optional SwaggerUI with OAuth/PKCE (`Swagger.EnableClient`). Raw documents are served at
-`/swagger/generic|meta|service|schema/swagger.json`; committed snapshots of all four live in
+`/generic/swagger/generic|meta|service|schema/swagger.json`; committed snapshots of all four live in
 [docs/openapi/](docs/openapi/). See [docs/README.md](docs/README.md).
 
 ### Multi-Tenancy Model

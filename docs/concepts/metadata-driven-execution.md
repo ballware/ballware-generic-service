@@ -87,7 +87,7 @@ private constructor, a `Create()` factory with both flags **false** (`:12-15`) a
 `WithReplaceTenantId()` (`:17-22`) / `WithReplaceClaims()` (`:24-29`).
 
 **Every data-path call uses `Create()`.** So on all `/generic`, `/tenant/lookup`, `/tenant/statistic`
-and `/tenent/mlmodel` routes the tenant variable is a **Dapper-bound `Guid` parameter**, not a text
+and `/tenant/mlmodel` routes the tenant variable is a **Dapper-bound `Guid` parameter**, not a text
 substitution. The provider injects it under its own name:
 
 | Provider | Bound parameter name | Citation |

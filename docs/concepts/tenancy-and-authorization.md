@@ -37,8 +37,8 @@ spaces, and compare each token **ordinal-case-sensitively** against a configured
 | --- | --- | --- | --- |
 | `genericApi` | `Authorization.RequiredMetaScope` (`"metaApi"`) | `AuthorizationOptions.cs:24` | `/generic` (`src/Ballware.Generic.Api/Endpoints/GenericDataEndpoint.cs:34`) |
 | `metaApi` | `Authorization.RequiredMetaScope` (`"metaApi"`) | `:24` | `/tenant/lookup` (user), `/tenant/processingstate`, `/tenant/statistic` |
-| `serviceApi` | `Authorization.RequiredServiceScope` (`"serviceApi"`) | `:25` | `/tenant/lookup` (service), `/tenent/mlmodel`, `/tenant/tenant` |
-| `schemaApi` | `Authorization.RequiredSchemaScope` (`"schemaApi"`) | `:26` | `/api/tenant` |
+| `serviceApi` | `Authorization.RequiredServiceScope` (`"serviceApi"`) | `:25` | `/tenant/lookup` (service), `/tenant/mlmodel`, `/tenant/tenant` |
+| `schemaApi` | `Authorization.RequiredSchemaScope` (`"schemaApi"`) | `:26` | `/tenant/tenant` (schema) |
 | (MCP) | `Mcp.RequiredMcpScope`, defaulting to `Authorization.RequiredMetaScope` | `Startup.cs:129-136` | `/generic/mcp` |
 
 **`genericApi` and `metaApi` are byte-for-byte identical policies** (`Startup.cs:192-198` vs `199-205`): both
@@ -47,10 +47,10 @@ compare against `RequiredMetaScope`. Consequences:
 - A Generic API caller needs the **`metaApi` scope value**, not a `genericApi` value.
 - The `security` block of the `generic` document lists `openid` + `metaApi`, because
   `GroupScopeSecurityFilter` maps by **API group name** (`generic` → `RequiredMetaScope`,
-  `Startup.cs:571-593`), which coincides with the policy semantics.
+  `Startup.cs:575-597`), which coincides with the policy semantics.
 - `Swagger.RequiredScopes` (default `"openid genericApi"`, `src/Ballware.Generic.Service/Configuration/SwaggerOptions.cs:8`)
   is used **only** for the Swagger UI OAuth button; the UI requests the union of that value and the three
-  policy scopes (`RequiredUiScopes`, `Startup.cs:537-565`). It is not a policy input.
+  policy scopes (`RequiredUiScopes`, `Startup.cs:541-569`). It is not a policy input.
 
 A refused scope yields `401` with an **empty** body — the endpoint handler never runs.
 
@@ -76,7 +76,7 @@ implementation in this repository.
 | Routes | Tenant source |
 | --- | --- |
 | `/generic/...`, `/tenant/lookup/...` (user), `/tenant/processingstate/...`, `/tenant/statistic/...` | the **tenant claim** of the caller (`GenericDataEndpoint.cs:181`, `LookupDataEndpoint.cs:120`, `ProcessingStateDataEndpoint.cs:59`, `StatisticDataEndpoint.cs:34`) |
-| `/tenant/lookup/columnvalue…`, `/tenent/mlmodel/...`, `/tenant/tenant/reportdatasourcesfortenant/...`, `/api/tenant/...` | the **`{tenantId}` path segment** — a service caller acts on an explicitly named tenant |
+| `/tenant/lookup/columnvalue…`, `/tenant/mlmodel/...`, `/tenant/tenant/reportdatasourcesfortenant/...`, `/tenant/tenant/…` (schema) | the **`{tenantId}` path segment** — a service caller acts on an explicitly named tenant |
 | `/generic/.../download/{tenantId}/{id}` | path segment, anonymous |
 
 The MCP tool **enumeration** uses all of the user's tenants (`GetUserTenantIds`), but tool **execution**

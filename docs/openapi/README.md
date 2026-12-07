@@ -87,7 +87,7 @@ Each document declares one `openIdConnect` scheme named `oidc`
 (`src/Ballware.Generic.Service/Startup.cs:439-443`) and attaches a **per-operation** security
 requirement derived from the API explorer group of the operation
 (`src/Ballware.Generic.Service/Startup.cs:445`, `GroupScopeSecurityFilter` at
-`src/Ballware.Generic.Service/Startup.cs:571-593`):
+`src/Ballware.Generic.Service/Startup.cs:575-597`):
 
 | Document | Group | Scope in every operation's `security` |
 | --- | --- | --- |
@@ -140,9 +140,8 @@ across sources should expect the version/security/tags lines to differ.
 
 The snapshots are honest about what they declare — and only about that. Documented deviations are
 listed in [../api/generic-api.md](../api/generic-api.md#known-spec-inaccuracies): untyped
-`IEnumerable<object>` query responses, the missing `400`/`403` declarations, the declared
-`contentType: "application/json"` of the anonymous download route, and the `/tenent/mlmodel` path
-typo (live, not fixed).
+`IEnumerable<object>` query responses, the missing `400`/`403` declarations, and the declared
+`contentType: "application/json"` of the anonymous download route.
 
 ## Live-server fallback
 
@@ -153,12 +152,12 @@ read without authentication):
 ```bash
 ASPNETCORE_ENVIRONMENT=Swagger dotnet run --project src/Ballware.Generic.Service
 for doc in generic meta service schema; do
-  curl -s "http://localhost:5002/swagger/$doc/swagger.json" -o "docs/openapi/$doc.json"
+  curl -s "http://localhost:5002/generic/swagger/$doc/swagger.json" -o "docs/openapi/$doc.json"
 done
 ```
 
 Note the environment: Swagger generation and serving are only wired when a **`Swagger`** section exists
-(`Startup.cs:409-447`, `Startup.cs:513-534`), and that section exists only in `appsettings.Swagger.json:29-32`.
+(`Startup.cs:409-447`, `Startup.cs:513-538`), and that section exists only in `appsettings.Swagger.json:29-32`.
 Under `ASPNETCORE_ENVIRONMENT=Development` the documents are **not served** and the `curl` above returns
 `404` — API Explorer metadata is registered unconditionally (`Startup.cs:246-247,407`), but the documents
 are not. `ApiExplorer` alone is not enough.

@@ -2,8 +2,8 @@
   "source": "Swashbuckle.AspNetCore.Cli swagger tofile",
   "toolVersion": "10.3.0",
   "environment": "Swagger",
-  "serviceVersion": "v0.2.0-130-g869fe23-dirty",
-  "fetchedAt": "2026-11-21T13:39:50Z",
+  "serviceVersion": "v0.2.0-133-g95b4b66-dirty",
+  "fetchedAt": "2026-12-07T13:44:38Z",
   "documents": {
     "generic": {
       "file": "generic.json",

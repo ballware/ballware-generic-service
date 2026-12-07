@@ -71,7 +71,7 @@
         ]
       }
     },
-    "/tenent/mlmodel/trainingdatabytenantandplainquery/{tenantId}": {
+    "/tenant/mlmodel/trainingdatabytenantandplainquery/{tenantId}": {
       "post": {
         "tags": [
           "MlModel"

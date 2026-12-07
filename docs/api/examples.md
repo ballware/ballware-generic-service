@@ -210,7 +210,7 @@ Column names are matched case-sensitively → otherwise `404 "Column '<column>' 
 ### ML training data (raw SQL as a JSON string)
 
 ```bash
-curl -s -X POST "$BASE/tenent/mlmodel/trainingdatabytenantandplainquery/<tenantId>" \
+curl -s -X POST "$BASE/tenant/mlmodel/trainingdatabytenantandplainquery/<tenantId>" \
   -H "Authorization: Bearer $SVC_TOKEN" -H "Content-Type: application/json" \
   -d '"select uuid as id, name from [ballwareschema].<entity> where tenant_id=@tenant_id"'
 ```
@@ -271,7 +271,7 @@ curl -s "$BASE/tenant/statistic/dataforidentifier/<statisticIdentifier>?period=2
 ### Create or update the table of one entity
 
 ```bash
-curl -s -X POST "$BASE/api/tenant/createorupdateentityschemafortenant/<tenantId>" \
+curl -s -X POST "$BASE/tenant/tenant/createorupdateentityschemafortenant/<tenantId>" \
   -H "Authorization: Bearer $SCHEMA_TOKEN" -H "Content-Type: application/json" \
   -d '{
     "UserId": "<guid>",
@@ -282,7 +282,7 @@ curl -s -X POST "$BASE/api/tenant/createorupdateentityschemafortenant/<tenantId>
 ### Align the tenant database with a tenant model
 
 ```bash
-curl -s -X POST "$BASE/api/tenant/createorupdateschemafortenant/<tenantId>" \
+curl -s -X POST "$BASE/tenant/tenant/createorupdateschemafortenant/<tenantId>" \
   -H "Authorization: Bearer $SCHEMA_TOKEN" -H "Content-Type: application/json" \
   -d '{
     "UserId": "<guid>",
@@ -297,11 +297,11 @@ The payload is the JSON **string** form of the provider tenant model
 ### Drop one entity table / the whole tenant schema
 
 ```bash
-curl -s -X DELETE "$BASE/api/tenant/dropentityschemafortenant/<tenantId>/<table identifier>?userId=<guid>" \
+curl -s -X DELETE "$BASE/tenant/tenant/dropentityschemafortenant/<tenantId>/<table identifier>?userId=<guid>" \
   -H "Authorization: Bearer $SCHEMA_TOKEN"
 
 # destructive: removes the tenant schema, its user, all tenant data and the connection record
-curl -s -X DELETE "$BASE/api/tenant/dropschemafortenant/<tenantId>?userId=<guid>" \
+curl -s -X DELETE "$BASE/tenant/tenant/dropschemafortenant/<tenantId>?userId=<guid>" \
   -H "Authorization: Bearer $SCHEMA_TOKEN"
 ```
 

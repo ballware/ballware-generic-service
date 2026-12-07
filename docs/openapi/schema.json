@@ -5,7 +5,7 @@
     "version": "v1"
   },
   "paths": {
-    "/api/tenant/createorupdateentityschemafortenant/{tenantId}": {
+    "/tenant/tenant/createorupdateentityschemafortenant/{tenantId}": {
       "post": {
         "tags": [
           "Tenant"
@@ -51,7 +51,7 @@
         ]
       }
     },
-    "/api/tenant/dropentityschemafortenant/{tenantId}/{identifier}": {
+    "/tenant/tenant/dropentityschemafortenant/{tenantId}/{identifier}": {
       "delete": {
         "tags": [
           "Tenant"
@@ -103,7 +103,7 @@
         ]
       }
     },
-    "/api/tenant/createorupdateschemafortenant/{tenantId}": {
+    "/tenant/tenant/createorupdateschemafortenant/{tenantId}": {
       "post": {
         "tags": [
           "Tenant"
@@ -149,7 +149,7 @@
         ]
       }
     },
-    "/api/tenant/dropschemafortenant/{tenantId}": {
+    "/tenant/tenant/dropschemafortenant/{tenantId}": {
       "delete": {
         "tags": [
           "Tenant"

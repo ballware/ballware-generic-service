@@ -489,13 +489,13 @@ public class Startup(IWebHostEnvironment environment, ConfigurationManager confi
 
         app.MapLookupUserDataApi("/tenant/lookup");
         app.MapLookupServiceDataApi("/tenant/lookup");
-        app.MapMlModelDataApi("/tenent/mlmodel");
+        app.MapMlModelDataApi("/tenant/mlmodel");
         app.MapProcessingStateDataApi("/tenant/processingstate");
         app.MapStatisticDataApi("/tenant/statistic");
         app.MapTenantServiceDataApi("/tenant/tenant");
         app.MapGenericDataApi("/generic");
         
-        app.MapTenantServiceSchemaApi("/api/tenant");
+        app.MapTenantServiceSchemaApi("/tenant/tenant");
         
         var mcpEndpointOptions = app.Services.GetService<IOptions<McpEndpointOptions>>()?.Value;
         
@@ -512,14 +512,18 @@ public class Startup(IWebHostEnvironment environment, ConfigurationManager confi
         
         if (swaggerOptions != null && authorizationOptions != null)
         {
-            app.MapSwagger();
+            app.MapSwagger("generic/swagger/{documentName}/swagger.{extension}");
 
-            app.UseSwagger();
+            app.UseSwagger(c =>
+            {
+                c.RouteTemplate = "generic/swagger/{documentName}/swagger.{extension}";
+            });
 
             if (swaggerOptions.EnableClient)
             {
                 app.UseSwaggerUI(c =>
                 {
+                    c.RoutePrefix = "generic/swagger";
                     c.SwaggerEndpoint("generic/swagger.json", "ballware Generic API");
                     c.SwaggerEndpoint("service/swagger.json", "ballware Service API");
                     c.SwaggerEndpoint("schema/swagger.json", "ballware Schema API");
