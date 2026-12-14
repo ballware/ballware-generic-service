@@ -1,5 +1,6 @@
 using Ballware.Generic.Api;
 using Ballware.Generic.Api.Endpoints;
+using Ballware.Shared.Authentication;
 using Ballware.Shared.Authorization;
 using Ballware.Shared.Authorization.Jint;
 using Ballware.Generic.Caching;
@@ -182,9 +183,28 @@ public class Startup(IWebHostEnvironment environment, ConfigurationManager confi
             options.Authority = authorizationOptions.Authority;
             options.Audience = authorizationOptions.Audience;
             options.RequireHttpsMetadata = authorizationOptions.RequireHttpsMetadata;
+            options.Events = new JwtBearerEvents
+            {
+                OnMessageReceived = context =>
+                {
+                    var authorizationHeader = context.Request.Headers.Authorization.ToString();
+
+                    if (authorizationHeader.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+                    {
+                        var token = authorizationHeader["Bearer ".Length..].Trim();
+
+                        if (!string.IsNullOrEmpty(token))
+                        {
+                            context.Token = token;
+                        }
+                    }
+
+                    return Task.CompletedTask;
+                }
+            }.AttachUserInfoEnrichment();
             options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters()
             {
-                ValidIssuer = authorizationOptions.Authority
+                ValidIssuer = authorizationOptions.Issuer ?? authorizationOptions.Authority
             };
         });
 
@@ -315,6 +335,23 @@ public class Startup(IWebHostEnvironment environment, ConfigurationManager confi
             })
 #endif                        
             .AddClientCredentialsTokenHandler(ClientCredentialsClientName.Parse("ml"));
+        
+        Services.Configure<UserInfoEnrichmentOptions>(options =>
+        {
+            options.Authority ??= authorizationOptions.Authority;
+            options.Issuer ??= authorizationOptions.Issuer;
+        });
+        
+        Services.AddBallwareSharedUserInfoEnrichment(Configuration);
+        
+#if DEBUG
+        Services.AddHttpClient(UserInfoEnricher.HttpClientName)
+            .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+            {
+                AllowAutoRedirect = false,
+                ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
+            });
+#endif
         
         var mapsterConfig = new TypeAdapterConfig()
             .AddBallwareTenantStorageMappings();
@@ -499,7 +536,7 @@ public class Startup(IWebHostEnvironment environment, ConfigurationManager confi
         
         var mcpEndpointOptions = app.Services.GetService<IOptions<McpEndpointOptions>>()?.Value;
         
-        var authorizationOptions = app.Services.GetService<IOptions<AuthorizationOptions>>()?.Value;
+        var authorizationOptions = app.Services.GetRequiredService<IOptions<AuthorizationOptions>>().Value;
         var swaggerOptions = app.Services.GetService<IOptions<SwaggerOptions>>()?.Value;
 
         if (mcpEndpointOptions != null && mcpEndpointOptions.Enabled)
@@ -507,10 +544,11 @@ public class Startup(IWebHostEnvironment environment, ConfigurationManager confi
             var logger = app.Services.GetService<ILogger<Startup>>();
             
             logger?.LogDebug("Enabling MCP endpoint at /generic/mcp");
+            app.UseBallwareMcpOAuthProtectedResource(mcpEndpointOptions, authorizationOptions.Issuer ?? authorizationOptions.Authority);
             app.MapBallwareUserMcpEndpoint("/generic/mcp", mcpEndpointOptions);
         }
         
-        if (swaggerOptions != null && authorizationOptions != null)
+        if (swaggerOptions != null)
         {
             app.MapSwagger("generic/swagger/{documentName}/swagger.{extension}");
 
